@@ -21,10 +21,10 @@ func _ready() -> void:
 func _place_camera() -> void:
     global_position = Vector3(MAP_WIDTH * 0.5, 0.0, MAP_DEPTH * 0.5)
     camera.position = Vector3(0.0, 100.0, 0.0)
-    camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3(0.0, 0.0, -1.0))
+    _look_at_map()
 
 func _look_at_map() -> void:
-    camera.look_at(Vector3(0.0, -100.0, 0.0), Vector3(0.0, 0.0, -1.0))
+    camera.look_at(global_position, Vector3(0.0, 0.0, -1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
