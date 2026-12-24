@@ -1,7 +1,7 @@
-# Decorative Flowerbeds — concept selection
+# Flowerbeds
 
-Status: **awaiting visual selection**.
+Approved reference: **C — natural flower islands without borders**.
 
-Prepare several distinct decorative flowerbed concepts in the approved FARM ONLINE art direction: friendly stylized isometric 3D, warm natural materials, readable silhouettes, soft colors, and restrained detail.
+See [selection.md](selection.md) for the approved direction.
 
-Show standalone low flowerbeds suitable for decorating the farmyard edges. Use varied flowers and natural stone or timber edging. No buildings, characters, UI, or unrelated props. Do not add them to the active game scene until approved.
+This folder is for reference assets only. Do not add these decorations to the active game scene until explicitly requested.
