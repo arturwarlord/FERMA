@@ -3,9 +3,7 @@ class_name FarmCamera
 
 const MAP_WIDTH := 144.8
 const MAP_DEPTH := 108.6
-const START_ZOOM := 108.6
-const MIN_ZOOM := 48.0
-const MAX_ZOOM := 145.0
+const MIN_ZOOM := 42.0
 
 @onready var camera: Camera3D = $Camera3D
 var _touches: Dictionary = {}
@@ -14,7 +12,7 @@ var _pinch_distance := 0.0
 func _ready() -> void:
     _place_camera()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-    camera.size = START_ZOOM
+    camera.size = _fit_zoom_limit()
     camera.current = true
     _look_at_map()
 
@@ -78,8 +76,13 @@ func _pan(delta: Vector2) -> void:
     global_position.z += delta.y * units
     _clamp_position()
 
+func _fit_zoom_limit() -> float:
+    var viewport := get_viewport().get_visible_rect().size
+    var aspect := maxf(viewport.x / maxf(viewport.y, 1.0), 0.1)
+    return minf(MAP_DEPTH, MAP_WIDTH / aspect)
+
 func _zoom(amount: float) -> void:
-    camera.size = clampf(camera.size + amount, MIN_ZOOM, MAX_ZOOM)
+    camera.size = clampf(camera.size + amount, MIN_ZOOM, _fit_zoom_limit())
     _clamp_position()
 
 func _clamp_position() -> void:
