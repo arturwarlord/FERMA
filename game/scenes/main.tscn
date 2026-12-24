@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/meadow_field.jpg" id="1_meadow"]
+[ext_resource type="Texture2D" path="res://assets/Яркая цветущая долина с водопадами.png" id="1_meadow"]
 [ext_resource type="Script" path="res://scripts/farm_camera.gd" id="2_camera"]
 
 [sub_resource type="PlaneMesh" id="MeadowPlane"]
