@@ -72,8 +72,8 @@ func _current_pinch_distance() -> float:
 func _pan(delta: Vector2) -> void:
     var viewport_height := maxf(get_viewport().get_visible_rect().size.y, 1.0)
     var units := camera.size / viewport_height
-    global_position.x -= delta.x * units
-    global_position.z += delta.y * units
+    global_position.x += delta.x * units
+    global_position.z -= delta.y * units
     _clamp_position()
 
 func _fit_zoom_limit() -> float:
