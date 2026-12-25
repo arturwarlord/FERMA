@@ -21,22 +21,30 @@ var catalog_row: HBoxContainer
 var action_row: HBoxContainer
 var confirm_button: Button
 var cancel_button: Button
+var management_row: HBoxContainer
+var management_label: Label
+var upgrade_button: Button
+var selected_building_index := -1
 
 func _ready() -> void:
     _create_interface()
     _load_buildings()
 
 func _input(event: InputEvent) -> void:
-    if selected_type.is_empty():
+    if not selected_type.is_empty():
+        if event is InputEventScreenTouch and event.pressed:
+            _update_preview_from_screen(event.position)
+        elif event is InputEventScreenDrag:
+            _update_preview_from_screen(event.position)
+        elif event is InputEventMouseMotion:
+            _update_preview_from_screen(event.position)
+        elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+            _update_preview_from_screen(event.position)
         return
-    if event is InputEventScreenTouch and event.pressed:
-        _update_preview_from_screen(event.position)
-    elif event is InputEventScreenDrag:
-        _update_preview_from_screen(event.position)
-    elif event is InputEventMouseMotion:
-        _update_preview_from_screen(event.position)
+    if event is InputEventScreenTouch and not event.pressed:
+        _try_select_building(event.position)
     elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        _update_preview_from_screen(event.position)
+        _try_select_building(event.position)
 
 func _create_interface() -> void:
     var layer := CanvasLayer.new()
@@ -136,10 +144,75 @@ func _style_catalog_button(button: Button, highlighted: bool = false) -> void:
     button.add_theme_font_size_override("font_size", 18)
 
 func _show_catalog() -> void:
+    selected_building_index = -1
     catalog_row.visible = true
     action_row.visible = false
+    management_label.visible = false
+    management_row.visible = false
     status_label.text = "Ваша ферма · выберите постройку"
     camera_rig.set_build_mode(false)
+
+func _show_building_management(index: int) -> void:
+    selected_building_index = index
+    catalog_row.visible = false
+    action_row.visible = false
+    management_label.visible = true
+    management_row.visible = true
+    var item: Dictionary = placed_buildings[index]
+    var kind := str(item.type)
+    var level := int(item.get("level", 1))
+    var title := _building_title(kind)
+    management_label.text = "%s · уровень %d\\nУлучшение увеличит размер и откроет новые возможности." % [title, level]
+    upgrade_button.disabled = level >= 5
+    status_label.text = "Управление постройкой"
+    camera_rig.set_build_mode(true)
+
+func _building_title(kind: String) -> String:
+    match kind:
+        "barn":
+            return "Сарай"
+        "house":
+            return "Дом фермера"
+        "garden":
+            return "Грядка"
+    return "Постройка"
+
+func _try_select_building(screen_position: Vector2) -> void:
+    if get_viewport().get_visible_rect().size.y - screen_position.y < UI_SAFE_BOTTOM:
+        return
+    var origin := farm_camera.project_ray_origin(screen_position)
+    var direction := farm_camera.project_ray_normal(screen_position)
+    if absf(direction.y) < 0.0001:
+        return
+    var distance := (0.16 - origin.y) / direction.y
+    if distance < 0.0:
+        return
+    var point := origin + direction * distance
+    for index in range(placed_buildings.size() - 1, -1, -1):
+        var item: Dictionary = placed_buildings[index]
+        var size: Vector2 = _building_size(str(item.type))
+        var center: Vector3 = item.position
+        if absf(point.x - center.x) <= size.x * 0.5 and absf(point.z - center.z) <= size.y * 0.5:
+            _show_building_management(index)
+            return
+
+func _upgrade_selected_building() -> void:
+    if selected_building_index < 0 or selected_building_index >= placed_buildings.size():
+        return
+    var item: Dictionary = placed_buildings[selected_building_index]
+    var old_level := int(item.get("level", 1))
+    if old_level >= 5:
+        return
+    var new_level := old_level + 1
+    item["level"] = new_level
+    var building: Node3D = item.node
+    var scale_factor := 1.0 + float(new_level - 1) * 0.055
+    building.scale = Vector3.ONE * scale_factor
+    placed_buildings[selected_building_index] = item
+    _save_buildings()
+    management_label.text = "УЛУЧШЕНИЕ ЗАВЕРШЕНО!\\n%s · уровень %d\\nПостройка стала больше. Вместимость и производительность повышены." % [_building_title(str(item.type)), new_level]
+    upgrade_button.disabled = new_level >= 5
+    status_label.text = "Внешний вид постройки обновлён"
 
 func _begin_placement(kind: String) -> void:
     _clear_preview()
@@ -212,6 +285,7 @@ func _confirm_placement() -> void:
     placed_buildings.append({
         "type": selected_type,
         "position": preview_position,
+        "level": 1,
         "node": building
     })
     _clear_preview()
@@ -368,6 +442,7 @@ func _save_buildings() -> void:
         data.append({
             "type": item.type,
             "position": [p.x, p.y, p.z],
+            "level": int(item.get("level", 1)),
         })
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if file:
@@ -394,9 +469,12 @@ func _load_buildings() -> void:
         var point := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
         var building := _make_building(kind, false)
         building.position = point
+        var level := maxi(int(entry.get("level", 1)), 1)
+        building.scale = Vector3.ONE * (1.0 + float(level - 1) * 0.055)
         add_child(building)
         placed_buildings.append({
             "type": kind,
             "position": point,
+            "level": level,
             "node": building
         })
