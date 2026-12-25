@@ -1,0 +1,13 @@
+﻿category,asset,approved_spec,status
+building,barn_A,red barn; dark roof; white trim; wooden doors; levels 1-5,approved concept; isolated files pending
+building,house_A,light walls; terracotta roof; timber details; flowers; levels 1-5,approved concept; isolated files pending
+production,windmill,levels 1-5,approved list; isolated files pending
+production,dairy_farm,levels 1-5,approved list; isolated files pending
+production,bakery,levels 1-5,approved list; isolated files pending
+production,cheese_factory,levels 1-5,approved list; isolated files pending
+production,water_tower,levels 1-5,approved list; isolated files pending
+animals,chickens_ducks_cows_pigs_sheep_goats,adult and young forms,approved list; isolated files pending
+crops,wheat_carrot_potato_cabbage_strawberry_corn,three growth stages; individual plants; harvest,approved list; isolated files pending
+resources,eggs_milk_wool_cheese_butter_wood_stone_iron_water_grain_feed_coins,one primary icon each,concept sheet included; individual files pending
+decorations,farm_props,"trees, bushes, flowers, rocks, fences, wells, lamps, carts, hay",planned; not yet approved
+maps,five_biomes,"Italian, desert, mountain, snow, forest",planned; existing game map must remain unchanged
