@@ -199,21 +199,72 @@ func _make_building(kind: String, is_preview: bool) -> Node3D:
 
     match kind:
         "barn":
-            _add_box(root, Vector3(0, 2.6, 0), Vector3(8.0, 5.2, 6.0), Color(0.72, 0.19, 0.13), is_preview)
-            _add_box(root, Vector3(0, 0.25, 0), Vector3(9.0, 0.5, 7.0), Color(0.42, 0.28, 0.17), is_preview)
-            _add_box(root, Vector3(0, 1.5, 3.06), Vector3(2.4, 3.0, 0.16), Color(0.34, 0.16, 0.09), is_preview)
-            _add_box(root, Vector3(-2.2, 5.45, 0), Vector3(4.9, 0.35, 7.2), Color(0.22, 0.24, 0.27), is_preview, 0.55)
-            _add_box(root, Vector3(2.2, 5.45, 0), Vector3(4.9, 0.35, 7.2), Color(0.22, 0.24, 0.27), is_preview, -0.55)
+            _make_barn(root, is_preview)
         "house":
-            _add_box(root, Vector3(0, 2.2, 0), Vector3(6.5, 4.4, 6.5), Color(0.82, 0.68, 0.48), is_preview)
-            _add_box(root, Vector3(0, 4.65, 0), Vector3(7.5, 0.45, 7.5), Color(0.55, 0.22, 0.14), is_preview)
-            _add_box(root, Vector3(0, 1.35, 3.3), Vector3(1.4, 2.7, 0.18), Color(0.32, 0.18, 0.1), is_preview)
+            _make_house(root, is_preview)
         "garden":
-            _add_box(root, Vector3(0, 0.35, 0), Vector3(7.5, 0.7, 5.5), Color(0.38, 0.22, 0.12), is_preview)
-            for x in [-2.2, 0.0, 2.2]:
-                for z in [-1.4, 1.4]:
-                    _add_box(root, Vector3(x, 0.95, z), Vector3(0.65, 0.55, 0.65), Color(0.18, 0.55, 0.18), is_preview)
+            _make_garden(root, is_preview)
     return root
+
+func _make_barn(root: Node3D, ghost: bool) -> void:
+    # Raised timber foundation and classic red barn body.
+    _add_box(root, Vector3(0, 0.35, 0), Vector3(9.4, 0.7, 7.4), Color("#745035"), ghost)
+    _add_box(root, Vector3(0, 2.85, 0), Vector3(8.5, 5.0, 6.5), Color("#a83d2d"), ghost)
+    # Gable roof: two broad dark slate planes.
+    _add_box(root, Vector3(-2.05, 5.65, 0), Vector3(4.65, 0.42, 7.35), Color("#303b49"), ghost, 0.58)
+    _add_box(root, Vector3(2.05, 5.65, 0), Vector3(4.65, 0.42, 7.35), Color("#303b49"), ghost, -0.58)
+    _add_box(root, Vector3(0, 5.18, 3.29), Vector3(8.65, 0.22, 0.18), Color("#f0d7a2"), ghost)
+    # Large double doors, cross braces and upper loft window.
+    _add_box(root, Vector3(-1.0, 1.65, 3.31), Vector3(1.9, 2.9, 0.16), Color("#63301f"), ghost)
+    _add_box(root, Vector3(1.0, 1.65, 3.31), Vector3(1.9, 2.9, 0.16), Color("#63301f"), ghost)
+    _add_box(root, Vector3(0, 1.65, 3.42), Vector3(0.16, 2.9, 0.12), Color("#e8c58b"), ghost)
+    _add_box(root, Vector3(-0.95, 1.65, 3.43), Vector3(0.12, 2.55, 0.12), Color("#e8c58b"), ghost, -0.63)
+    _add_box(root, Vector3(0.95, 1.65, 3.43), Vector3(0.12, 2.55, 0.12), Color("#e8c58b"), ghost, 0.63)
+    _add_box(root, Vector3(0, 4.15, 3.33), Vector3(1.2, 0.9, 0.14), Color("#e8c58b"), ghost)
+    _add_box(root, Vector3(0, 4.15, 3.43), Vector3(0.82, 0.55, 0.08), Color("#6a9ab0"), ghost)
+    # Side loft window, hay bales and lantern.
+    _add_box(root, Vector3(-4.3, 3.25, 0.0), Vector3(0.12, 1.0, 1.0), Color("#e8c58b"), ghost)
+    _add_box(root, Vector3(-4.38, 3.25, 0.0), Vector3(0.08, 0.72, 0.72), Color("#6a9ab0"), ghost)
+    for x in [-3.1, -1.9]:
+        _add_box(root, Vector3(x, 0.95, -4.5), Vector3(1.0, 1.0, 1.0), Color("#d4a84e"), ghost)
+    _add_box(root, Vector3(2.45, 1.05, 3.48), Vector3(0.28, 0.48, 0.18), Color("#f5bd52"), ghost)
+
+func _make_house(root: Node3D, ghost: bool) -> void:
+    _add_box(root, Vector3(0, 0.3, 0), Vector3(8.0, 0.6, 7.7), Color("#92704b"), ghost)
+    _add_box(root, Vector3(0, 2.35, 0), Vector3(6.8, 4.1, 6.7), Color("#e8d2a8"), ghost)
+    # Warm terracotta roof and ridge.
+    _add_box(root, Vector3(-1.75, 4.55, 0), Vector3(4.05, 0.42, 7.55), Color("#a94e31"), ghost, 0.62)
+    _add_box(root, Vector3(1.75, 4.55, 0), Vector3(4.05, 0.42, 7.55), Color("#a94e31"), ghost, -0.62)
+    _add_box(root, Vector3(0, 5.78, 0), Vector3(0.38, 0.32, 7.8), Color("#7d3828"), ghost)
+    # Porch, door, windows and flower boxes.
+    _add_box(root, Vector3(0, 0.7, 4.0), Vector3(3.2, 0.28, 1.8), Color("#b58a58"), ghost)
+    _add_box(root, Vector3(0, 1.75, 3.42), Vector3(1.25, 2.6, 0.18), Color("#71452e"), ghost)
+    for x in [-2.2, 2.2]:
+        _add_box(root, Vector3(x, 2.65, 3.43), Vector3(1.15, 1.35, 0.18), Color("#f4e3bd"), ghost)
+        _add_box(root, Vector3(x, 2.65, 3.55), Vector3(0.88, 1.08, 0.08), Color("#78a9b5"), ghost)
+        _add_box(root, Vector3(x, 1.92, 3.6), Vector3(1.28, 0.18, 0.28), Color("#8b5138"), ghost)
+    _add_box(root, Vector3(-2.7, 0.35, 4.15), Vector3(1.0, 0.55, 0.7), Color("#b66a43"), ghost)
+    _add_box(root, Vector3(2.7, 0.35, 4.15), Vector3(1.0, 0.55, 0.7), Color("#b66a43"), ghost)
+    # Chimney.
+    _add_box(root, Vector3(2.0, 6.0, -1.7), Vector3(0.85, 1.8, 0.85), Color("#9b4935"), ghost)
+    _add_box(root, Vector3(2.0, 6.95, -1.7), Vector3(1.05, 0.2, 1.05), Color("#6d3d32"), ghost)
+
+func _make_garden(root: Node3D, ghost: bool) -> void:
+    _add_box(root, Vector3(0, 0.18, 0), Vector3(8.1, 0.36, 6.2), Color("#70472b"), ghost)
+    _add_box(root, Vector3(0, 0.42, 0), Vector3(7.45, 0.22, 5.55), Color("#4b2e1d"), ghost)
+    # Raised timber edging.
+    for x in [-3.9, 3.9]:
+        _add_box(root, Vector3(x, 0.42, 0), Vector3(0.22, 0.55, 6.35), Color("#b47a43"), ghost)
+    for z in [-2.95, 2.95]:
+        _add_box(root, Vector3(0, 0.42, z), Vector3(8.0, 0.55, 0.22), Color("#b47a43"), ghost)
+    # Six planted rows with paired leaves.
+    for row in range(3):
+        for col in range(4):
+            var x := -2.55 + float(col) * 1.7
+            var z := -1.9 + float(row) * 1.9
+            _add_box(root, Vector3(x, 0.78, z), Vector3(0.12, 0.55, 0.12), Color("#548b37"), ghost)
+            _add_box(root, Vector3(x - 0.2, 0.86, z - 0.08), Vector3(0.48, 0.12, 0.22), Color("#70b94a"), ghost, -0.22)
+            _add_box(root, Vector3(x + 0.2, 0.92, z + 0.08), Vector3(0.48, 0.12, 0.22), Color("#8acb58"), ghost, 0.22)
 
 func _add_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, is_preview: bool, rotation_z: float = 0.0) -> void:
     var mesh_instance := MeshInstance3D.new()
@@ -223,13 +274,14 @@ func _add_box(parent: Node3D, position: Vector3, size: Vector3, color: Color, is
     mesh_instance.position = position
     mesh_instance.rotation.z = rotation_z
     var material := StandardMaterial3D.new()
-    material.roughness = 0.88
+    material.roughness = 0.82
+    material.metallic = 0.0
+    material.albedo_color = Color(0.25, 0.95, 0.35, 0.58) if is_preview else color
     if is_preview:
         material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-        material.albedo_color = Color(0.25, 0.95, 0.35, 0.58)
-    else:
-        material.albedo_color = color
+        material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mesh_instance.material_override = material
+    mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
     parent.add_child(mesh_instance)
 
 func _set_preview_tint(tint: Color) -> void:
