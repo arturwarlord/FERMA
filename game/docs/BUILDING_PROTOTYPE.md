@@ -41,3 +41,7 @@ Building type, position, and level are saved locally to `user://farm_buildings.j
 - Reposition and remove already placed buildings.
 - Add the final upgrade-result window with building art, description, unlocked functions, and changed characteristics.
 - Replace local-only persistence with the planned online save flow after the local gameplay loop is stable.
+
+## Android test build
+
+A debug APK is built by the dedicated GitHub Actions workflow. Download the `FARM-ONLINE-Android-test` artifact from the latest successful Android workflow run. The APK is signed with an ephemeral CI debug key and is intended only for installation/testing, not store distribution.
