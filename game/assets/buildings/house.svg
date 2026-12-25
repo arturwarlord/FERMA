@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+<defs><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#fff0d0"/><stop offset="1" stop-color="#cba879"/></linearGradient><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#ef8a48"/><stop offset="1" stop-color="#9f4028"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter></defs>
+<ellipse cx="322" cy="409" rx="250" ry="34" fill="#172b1b" opacity=".27" filter="url(#shadow)"/>
+<path d="m75 345 245-116 246 119-245 120Z" fill="#5b8d43" stroke="#315c2d" stroke-width="8"/>
+<path d="m124 325 195-93 190 93-194 96Z" fill="#d6b17c" stroke="#805d3c" stroke-width="9"/>
+<path d="m170 218 151-103 173 101-174 115Z" fill="url(#wall)" stroke="#805c3d" stroke-width="10"/>
+<path d="m321 116 0 214 173-113V219Z" fill="#d8b98d" stroke="#805c3d" stroke-width="9"/>
+<path d="m142 212 179-133 203 133-30 23-173-111-151 111Z" fill="url(#tile)" stroke="#713624" stroke-width="10"/>
+<path d="m321 79 19-14 208 132-23 18Z" fill="#f39a55" stroke="#713624" stroke-width="8"/>
+<path d="m177 214 144-105 0 30-125 91Z" fill="#9e412b"/><path d="m321 109 178 112-27 17-151-94Z" fill="#b34b2d"/>
+<path d="M278 255v-76l43-29v105Z" fill="#70452d" stroke="#f5dfb6" stroke-width="8"/><circle cx="310" cy="224" r="4" fill="#f6c55c"/>
+<path d="M205 245v-61l48-33v62Z" fill="#f9d99b" stroke="#7b5136" stroke-width="8"/><path d="M229 168v62m-24-31 48-33" stroke="#795038" stroke-width="6"/>
+<path d="M386 242v-65l52 31v66Z" fill="#f9d99b" stroke="#7b5136" stroke-width="8"/><path d="M412 192v65m-26-33 52 31" stroke="#795038" stroke-width="6"/>
+<path d="M259 318 321 348l63-32v34l-63 35-62-32Z" fill="#9b6540" stroke="#70472f" stroke-width="8"/>
+<path d="M245 354h153l-22 26H266Z" fill="#e1c18c" stroke="#805d3c" stroke-width="7"/>
+<path d="M431 140v-66l34-21v67Z" fill="#b65b3b" stroke="#713624" stroke-width="8"/><path d="M425 73h48v14h-48Z" fill="#6e4333"/>
+<g fill="#eaa0bd"><circle cx="140" cy="347" r="14"/><circle cx="162" cy="358" r="12"/><circle cx="468" cy="354" r="15"/><circle cx="492" cy="342" r="12"/><circle cx="405" cy="384" r="11"/></g><g fill="#4d8e3f"><ellipse cx="147" cy="370" rx="27" ry="10"/><ellipse cx="476" cy="378" rx="30" ry="11"/></g>
+<g fill="#ffc85b"><rect x="211" y="260" width="12" height="19" rx="4"/><rect x="430" y="269" width="12" height="19" rx="4"/></g>
+</svg>

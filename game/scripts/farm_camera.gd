@@ -8,6 +8,7 @@ const MIN_ZOOM := 42.0
 @onready var camera: Camera3D = $Camera3D
 var _touches: Dictionary = {}
 var _pinch_distance := 0.0
+var _build_mode := false
 
 func _ready() -> void:
     _place_camera()
@@ -15,6 +16,12 @@ func _ready() -> void:
     camera.size = _fit_zoom_limit()
     camera.current = true
     _look_at_map()
+
+func set_build_mode(enabled: bool) -> void:
+    _build_mode = enabled
+    if enabled:
+        _touches.clear()
+        _pinch_distance = 0.0
 
 func _place_camera() -> void:
     global_position = Vector3(MAP_WIDTH * 0.5, 0.0, MAP_DEPTH * 0.5)
@@ -25,6 +32,8 @@ func _look_at_map() -> void:
     camera.look_at(global_position, Vector3(0.0, 0.0, -1.0))
 
 func _unhandled_input(event: InputEvent) -> void:
+    if _build_mode:
+        return
     if event is InputEventScreenTouch:
         if event.pressed:
             _touches[event.index] = event.position

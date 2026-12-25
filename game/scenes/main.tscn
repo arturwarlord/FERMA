@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/Яркая цветущая долина с водопадами.png" id="1_meadow"]
 [ext_resource type="Script" path="res://scripts/farm_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://scripts/farm_building_system.gd" id="3_buildings"]
 
 [sub_resource type="PlaneMesh" id="MeadowPlane"]
 size = Vector2(144.8, 108.6)
@@ -35,3 +36,6 @@ shape = SubResource("MeadowCollision")
 script = ExtResource("2_camera")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
+
+[node name="BuildingSystem" type="Node3D" parent="."]
+script = ExtResource("3_buildings")
