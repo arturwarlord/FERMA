@@ -440,21 +440,23 @@ func _make_building(kind: String, is_preview: bool) -> Node3D:
     var root := Node3D.new()
     root.name = ("Preview_" if is_preview else "Building_") + kind
     var asset_path := ""
-    var sprite_size := Vector2(12.0, 9.0)
+    var sprite_size := Vector2(12.0, 12.0)
     match kind:
         "barn":
-            asset_path = "res://assets/buildings/barn.svg"
-            sprite_size = Vector2(12.8, 9.6)
+            asset_path = "res://assets/buildings/barn_A_lvl1.png"
+            sprite_size = Vector2(14.0, 14.0)
         "house":
-            asset_path = "res://assets/buildings/house.svg"
-            sprite_size = Vector2(11.5, 8.8)
+            asset_path = "res://assets/buildings/house_A_lvl1.png"
+            sprite_size = Vector2(13.0, 13.0)
         "garden":
-            asset_path = "res://assets/buildings/garden.svg"
-            sprite_size = Vector2(9.8, 7.3)
+            asset_path = "res://assets/buildings/garden_bed_seedlings.png"
+            sprite_size = Vector2(10.0, 10.0)
 
     var texture := load(asset_path) as Texture2D
     if texture != null:
         var plane := PlaneMesh.new()
+        # The source sprites use a square transparent canvas. Keep a square world plane
+        # so the approved artwork is never stretched or squashed.
         plane.size = sprite_size
         var visual := MeshInstance3D.new()
         visual.mesh = plane
@@ -470,7 +472,7 @@ func _make_building(kind: String, is_preview: bool) -> Node3D:
         visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         root.add_child(visual)
     else:
-        # Keep a fully visible fallback if an SVG import is unavailable.
+        # Keep the existing vector/geometry fallback if an imported sprite is unavailable.
         match kind:
             "barn":
                 _make_barn(root, is_preview)
