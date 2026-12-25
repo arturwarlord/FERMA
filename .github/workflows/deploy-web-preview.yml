@@ -2,7 +2,7 @@ name: Deploy FARM ONLINE Web Preview
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/first-building-prototype]
     paths:
       - "game/**"
       - ".github/workflows/deploy-web-preview.yml"
