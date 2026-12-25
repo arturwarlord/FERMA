@@ -49,8 +49,18 @@ func _create_interface() -> void:
     build_panel.anchor_right = 0.97
     build_panel.anchor_top = 1.0
     build_panel.anchor_bottom = 1.0
-    build_panel.offset_top = -142
+    build_panel.offset_top = -156
     build_panel.offset_bottom = -12
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.10, 0.16, 0.11, 0.92)
+    panel_style.border_color = Color(0.77, 0.63, 0.34, 0.95)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(20)
+    panel_style.content_margin_left = 18
+    panel_style.content_margin_right = 18
+    panel_style.content_margin_top = 10
+    panel_style.content_margin_bottom = 10
+    build_panel.add_theme_stylebox_override("panel", panel_style)
     layer.add_child(build_panel)
 
     var vertical := VBoxContainer.new()
@@ -60,6 +70,8 @@ func _create_interface() -> void:
     status_label = Label.new()
     status_label.text = "Ваша ферма · Уровень 1"
     status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    status_label.add_theme_color_override("font_color", Color("#f5e8c8"))
+    status_label.add_theme_font_size_override("font_size", 18)
     vertical.add_child(status_label)
 
     catalog_row = HBoxContainer.new()
@@ -78,13 +90,15 @@ func _create_interface() -> void:
 
     confirm_button = Button.new()
     confirm_button.text = "Построить"
-    confirm_button.custom_minimum_size = Vector2(112, 40)
+    confirm_button.custom_minimum_size = Vector2(144, 48)
+    _style_catalog_button(confirm_button, true)
     confirm_button.pressed.connect(_confirm_placement)
     action_row.add_child(confirm_button)
 
     cancel_button = Button.new()
     cancel_button.text = "Отмена"
-    cancel_button.custom_minimum_size = Vector2(88, 40)
+    cancel_button.custom_minimum_size = Vector2(112, 48)
+    _style_catalog_button(cancel_button)
     cancel_button.pressed.connect(_cancel_placement)
     action_row.add_child(cancel_button)
 
@@ -93,10 +107,33 @@ func _create_interface() -> void:
 func _add_catalog_button(caption: String, kind: String) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(92, 42)
+    button.custom_minimum_size = Vector2(132, 52)
     button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    _style_catalog_button(button)
     button.pressed.connect(_begin_placement.bind(kind))
     catalog_row.add_child(button)
+
+func _style_catalog_button(button: Button, highlighted: bool = false) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color("#d9bd7a") if highlighted else Color("#344b32")
+    normal.border_color = Color("#f7e4ad") if highlighted else Color("#9c8756")
+    normal.set_border_width_all(2)
+    normal.set_corner_radius_all(14)
+    normal.content_margin_left = 16
+    normal.content_margin_right = 16
+    normal.content_margin_top = 8
+    normal.content_margin_bottom = 8
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color("#ead59c") if highlighted else Color("#49643f")
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color("#b99850") if highlighted else Color("#263b27")
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_color_override("font_color", Color("#2d281c") if highlighted else Color("#fff4d8"))
+    button.add_theme_color_override("font_hover_color", Color("#241f16"))
+    button.add_theme_color_override("font_pressed_color", Color("#fff4d8"))
+    button.add_theme_font_size_override("font_size", 18)
 
 func _show_catalog() -> void:
     catalog_row.visible = true
