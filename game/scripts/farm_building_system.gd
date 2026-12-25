@@ -122,7 +122,8 @@ func _create_interface() -> void:
     build_panel.anchor_right = 0.975
     build_panel.anchor_top = 1.0
     build_panel.anchor_bottom = 1.0
-    build_panel.offset_top = -280
+    build_panel.offset_top = -300
+    build_panel.custom_minimum_size = Vector2(0, 288)
     build_panel.offset_bottom = -12
     var panel_style := StyleBoxFlat.new()
     panel_style.bg_color = Color(0.13, 0.20, 0.12, 0.94)
@@ -149,7 +150,8 @@ func _create_interface() -> void:
 
     catalog_row = HBoxContainer.new()
     catalog_row.alignment = BoxContainer.ALIGNMENT_CENTER
-    catalog_row.custom_minimum_size = Vector2(0, 170)
+    catalog_row.custom_minimum_size = Vector2(0, 184)
+    catalog_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     catalog_row.add_theme_constant_override("separation", 16)
     vertical.add_child(catalog_row)
 
@@ -209,17 +211,46 @@ func _make_hud_panel() -> PanelContainer:
     return panel
 
 func _add_catalog_button(caption: String, kind: String) -> void:
+    # Build cards use explicit TextureRect + Label children instead of Button.icon.
+    # This avoids SVG icon sizing differences between desktop and Android.
     var button := Button.new()
-    button.text = caption
-    button.custom_minimum_size = Vector2(230, 160)
+    button.name = "BuildCard_%s" % kind
+    button.text = ""
+    button.custom_minimum_size = Vector2(230, 178)
     button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    button.icon = load("res://assets/buildings/%s.svg" % kind) as Texture2D
-    button.icon_max_width = 118
-    button.expand_icon = true
-    button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    button.size_flags_vertical = Control.SIZE_FILL
     _style_catalog_button(button)
-    button.add_theme_font_size_override("font_size", 20)
     button.pressed.connect(_begin_placement.bind(kind))
+
+    var content := VBoxContainer.new()
+    content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    content.alignment = BoxContainer.ALIGNMENT_CENTER
+    content.add_theme_constant_override("separation", 3)
+    button.add_child(content)
+
+    var art := TextureRect.new()
+    art.name = "BuildingArtwork"
+    art.custom_minimum_size = Vector2(0, 126)
+    art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    art.expand_mode = TextureRect.EXPAND_FIT_WIDTH_PROPORTIONAL
+    art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var texture := load("res://assets/buildings/%s.svg" % kind) as Texture2D
+    if texture != null:
+        art.texture = texture
+    content.add_child(art)
+
+    var title := Label.new()
+    title.text = caption
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 22)
+    title.add_theme_color_override("font_color", Color("#fff4d8"))
+    title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    content.add_child(title)
+
     catalog_row.add_child(button)
 
 func _style_catalog_button(button: Button, highlighted: bool = false) -> void:
