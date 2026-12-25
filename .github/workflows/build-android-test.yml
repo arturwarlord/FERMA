@@ -3,9 +3,6 @@ name: Build FARM ONLINE Android Test APK
 on:
   push:
     branches: [feature/first-building-prototype]
-    paths:
-      - "game/**"
-      - ".github/workflows/build-android-test.yml"
   workflow_dispatch:
 
 permissions:
