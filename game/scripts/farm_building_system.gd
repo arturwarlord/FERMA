@@ -14,14 +14,12 @@ var selected_type := ""
 var preview: Node3D
 var preview_valid := false
 var preview_position := Vector3.ZERO
-var preview_rotation := 0.0
 var placed_buildings: Array[Dictionary] = []
 var status_label: Label
 var build_panel: PanelContainer
 var catalog_row: HBoxContainer
 var action_row: HBoxContainer
 var confirm_button: Button
-var rotate_button: Button
 var cancel_button: Button
 
 func _ready() -> void:
@@ -84,12 +82,6 @@ func _create_interface() -> void:
     confirm_button.pressed.connect(_confirm_placement)
     action_row.add_child(confirm_button)
 
-    rotate_button = Button.new()
-    rotate_button.text = "Повернуть"
-    rotate_button.custom_minimum_size = Vector2(104, 40)
-    rotate_button.pressed.connect(_rotate_preview)
-    action_row.add_child(rotate_button)
-
     cancel_button = Button.new()
     cancel_button.text = "Отмена"
     cancel_button.custom_minimum_size = Vector2(88, 40)
@@ -115,7 +107,6 @@ func _show_catalog() -> void:
 func _begin_placement(kind: String) -> void:
     _clear_preview()
     selected_type = kind
-    preview_rotation = 0.0
     preview = _make_building(kind, true)
     add_child(preview)
     catalog_row.visible = false
@@ -124,13 +115,6 @@ func _begin_placement(kind: String) -> void:
     confirm_button.disabled = true
     camera_rig.set_build_mode(true)
     _update_preview_from_screen(get_viewport().get_mouse_position())
-
-func _rotate_preview() -> void:
-    if preview == null:
-        return
-    preview_rotation = wrapf(preview_rotation + PI * 0.5, 0.0, TAU)
-    preview.rotation.y = preview_rotation
-    _refresh_preview_validity()
 
 func _update_preview_from_screen(screen_position: Vector2) -> void:
     if selected_type.is_empty() or preview == null:
@@ -153,12 +137,12 @@ func _update_preview_from_screen(screen_position: Vector2) -> void:
 func _refresh_preview_validity() -> void:
     if preview == null:
         return
-    preview_valid = _is_valid_position(preview_position, selected_type, preview_rotation)
+    preview_valid = _is_valid_position(preview_position, selected_type)
     _set_preview_tint(Color(0.25, 0.95, 0.35, 0.58) if preview_valid else Color(1.0, 0.2, 0.18, 0.58))
     confirm_button.disabled = not preview_valid
     status_label.text = "Место свободно" if preview_valid else "Здесь строить нельзя — выберите другое место"
 
-func _building_size(kind: String, rotation: float = 0.0) -> Vector2:
+func _building_size(kind: String) -> Vector2:
     var size := Vector2(8.0, 8.0)
     match kind:
         "barn":
@@ -167,18 +151,16 @@ func _building_size(kind: String, rotation: float = 0.0) -> Vector2:
             size = Vector2(8.0, 8.0)
         "garden":
             size = Vector2(8.0, 6.0)
-    if absf(fposmod(rotation, PI) - PI * 0.5) < 0.01:
-        size = Vector2(size.y, size.x)
     return size
 
-func _is_valid_position(point: Vector3, kind: String, rotation: float = 0.0) -> bool:
-    var size := _building_size(kind, rotation)
+func _is_valid_position(point: Vector3, kind: String) -> bool:
+    var size := _building_size(kind)
     if point.x - size.x * 0.5 < 1.0 or point.x + size.x * 0.5 > MAP_WIDTH - 1.0:
         return false
     if point.z - size.y * 0.5 < 1.0 or point.z + size.y * 0.5 > MAP_DEPTH - 1.0:
         return false
     for item in placed_buildings:
-        var other_size: Vector2 = _building_size(str(item.type), float(item.get("rotation", 0.0)))
+        var other_size: Vector2 = _building_size(str(item.type))
         var other: Vector3 = item.position
         if absf(point.x - other.x) < (size.x + other_size.x) * 0.5 and absf(point.z - other.z) < (size.y + other_size.y) * 0.5:
             return false
@@ -189,12 +171,10 @@ func _confirm_placement() -> void:
         return
     var building := _make_building(selected_type, false)
     building.position = preview_position
-    building.rotation.y = preview_rotation
     add_child(building)
     placed_buildings.append({
         "type": selected_type,
         "position": preview_position,
-        "rotation": preview_rotation,
         "node": building
     })
     _clear_preview()
@@ -268,7 +248,6 @@ func _save_buildings() -> void:
         data.append({
             "type": item.type,
             "position": [p.x, p.y, p.z],
-            "rotation": float(item.get("rotation", 0.0))
         })
     var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
     if file:
@@ -293,14 +272,11 @@ func _load_buildings() -> void:
         if kind not in ["barn", "house", "garden"]:
             continue
         var point := Vector3(float(coords[0]), float(coords[1]), float(coords[2]))
-        var rotation := float(entry.get("rotation", 0.0))
         var building := _make_building(kind, false)
         building.position = point
-        building.rotation.y = rotation
         add_child(building)
         placed_buildings.append({
             "type": kind,
             "position": point,
-            "rotation": rotation,
             "node": building
         })
