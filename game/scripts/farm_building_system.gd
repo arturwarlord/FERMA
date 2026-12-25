@@ -4,7 +4,7 @@ class_name FarmBuildingSystem
 const MAP_WIDTH := 144.8
 const MAP_DEPTH := 108.6
 const GRID_STEP := 2.0
-const UI_SAFE_BOTTOM := 154.0
+const UI_SAFE_BOTTOM := 198.0
 const SAVE_PATH := "user://farm_buildings.json"
 
 @onready var farm_camera: Camera3D = get_node("../CameraRig/Camera3D")
@@ -48,22 +48,87 @@ func _input(event: InputEvent) -> void:
 
 func _create_interface() -> void:
     var layer := CanvasLayer.new()
-    layer.name = "BuildingUI"
+    layer.name = "FarmHUD"
     add_child(layer)
+
+    # Top game HUD: level, farm title and currencies.
+    var top := HBoxContainer.new()
+    top.anchor_left = 0.02
+    top.anchor_right = 0.98
+    top.anchor_top = 0.018
+    top.anchor_bottom = 0.018
+    top.offset_bottom = 78
+    top.add_theme_constant_override("separation", 14)
+    layer.add_child(top)
+
+    var level_panel := _make_hud_panel()
+    level_panel.custom_minimum_size = Vector2(260, 68)
+    top.add_child(level_panel)
+    var level_box := VBoxContainer.new()
+    level_box.add_theme_constant_override("separation", 1)
+    level_panel.add_child(level_box)
+    var level_title := Label.new()
+    level_title.text = "★  УРОВЕНЬ 1"
+    level_title.add_theme_font_size_override("font_size", 22)
+    level_title.add_theme_color_override("font_color", Color("#fff0c8"))
+    level_box.add_child(level_title)
+    var xp := Label.new()
+    xp.text = "0 / 100 XP"
+    xp.add_theme_font_size_override("font_size", 14)
+    xp.add_theme_color_override("font_color", Color("#e6d9b8"))
+    level_box.add_child(xp)
+
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    top.add_child(spacer)
+
+    var logo := Label.new()
+    logo.text = "FARM  ONLINE"
+    logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    logo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    logo.custom_minimum_size = Vector2(300, 68)
+    logo.add_theme_font_size_override("font_size", 34)
+    logo.add_theme_color_override("font_color", Color("#ffe3a0"))
+    logo.add_theme_color_override("font_shadow_color", Color("#4b2816"))
+    logo.add_theme_constant_override("shadow_offset_x", 3)
+    logo.add_theme_constant_override("shadow_offset_y", 4)
+    top.add_child(logo)
+
+    var spacer_right := Control.new()
+    spacer_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    top.add_child(spacer_right)
+
+    var currency_panel := _make_hud_panel()
+    currency_panel.custom_minimum_size = Vector2(300, 68)
+    top.add_child(currency_panel)
+    var currency_box := HBoxContainer.new()
+    currency_box.alignment = BoxContainer.ALIGNMENT_CENTER
+    currency_box.add_theme_constant_override("separation", 18)
+    currency_panel.add_child(currency_box)
+    var coins := Label.new()
+    coins.text = "🟡  1 000  ＋"
+    coins.add_theme_font_size_override("font_size", 21)
+    coins.add_theme_color_override("font_color", Color("#fff0c8"))
+    currency_box.add_child(coins)
+    var gems := Label.new()
+    gems.text = "💎  50  ＋"
+    gems.add_theme_font_size_override("font_size", 21)
+    gems.add_theme_color_override("font_color", Color("#d9efff"))
+    currency_box.add_child(gems)
 
     build_panel = PanelContainer.new()
     build_panel.name = "BuildPanel"
-    build_panel.anchor_left = 0.03
-    build_panel.anchor_right = 0.97
+    build_panel.anchor_left = 0.025
+    build_panel.anchor_right = 0.975
     build_panel.anchor_top = 1.0
     build_panel.anchor_bottom = 1.0
-    build_panel.offset_top = -156
+    build_panel.offset_top = -190
     build_panel.offset_bottom = -12
     var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.10, 0.16, 0.11, 0.92)
-    panel_style.border_color = Color(0.77, 0.63, 0.34, 0.95)
-    panel_style.set_border_width_all(2)
-    panel_style.set_corner_radius_all(20)
+    panel_style.bg_color = Color(0.13, 0.20, 0.12, 0.94)
+    panel_style.border_color = Color("#d5b66e")
+    panel_style.set_border_width_all(3)
+    panel_style.set_corner_radius_all(28)
     panel_style.content_margin_left = 18
     panel_style.content_margin_right = 18
     panel_style.content_margin_top = 10
@@ -72,19 +137,19 @@ func _create_interface() -> void:
     layer.add_child(build_panel)
 
     var vertical := VBoxContainer.new()
-    vertical.add_theme_constant_override("separation", 6)
+    vertical.add_theme_constant_override("separation", 5)
     build_panel.add_child(vertical)
 
     status_label = Label.new()
-    status_label.text = "Ваша ферма · Уровень 1"
+    status_label.text = "ВЫБЕРИТЕ ПОСТРОЙКУ"
     status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    status_label.add_theme_color_override("font_color", Color("#f5e8c8"))
-    status_label.add_theme_font_size_override("font_size", 18)
+    status_label.add_theme_color_override("font_color", Color("#fff0c8"))
+    status_label.add_theme_font_size_override("font_size", 15)
     vertical.add_child(status_label)
 
     catalog_row = HBoxContainer.new()
     catalog_row.alignment = BoxContainer.ALIGNMENT_CENTER
-    catalog_row.add_theme_constant_override("separation", 6)
+    catalog_row.add_theme_constant_override("separation", 16)
     vertical.add_child(catalog_row)
 
     _add_catalog_button("Сарай", "barn")
@@ -93,31 +158,66 @@ func _create_interface() -> void:
 
     action_row = HBoxContainer.new()
     action_row.alignment = BoxContainer.ALIGNMENT_CENTER
-    action_row.add_theme_constant_override("separation", 8)
+    action_row.add_theme_constant_override("separation", 12)
     vertical.add_child(action_row)
 
     confirm_button = Button.new()
-    confirm_button.text = "Построить"
-    confirm_button.custom_minimum_size = Vector2(144, 48)
+    confirm_button.text = "ПОСТРОИТЬ"
+    confirm_button.custom_minimum_size = Vector2(190, 54)
     _style_catalog_button(confirm_button, true)
     confirm_button.pressed.connect(_confirm_placement)
     action_row.add_child(confirm_button)
 
     cancel_button = Button.new()
-    cancel_button.text = "Отмена"
-    cancel_button.custom_minimum_size = Vector2(112, 48)
+    cancel_button.text = "ОТМЕНА"
+    cancel_button.custom_minimum_size = Vector2(150, 54)
     _style_catalog_button(cancel_button)
     cancel_button.pressed.connect(_cancel_placement)
     action_row.add_child(cancel_button)
 
+    management_label = Label.new()
+    management_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    management_label.add_theme_color_override("font_color", Color("#fff0c8"))
+    management_label.add_theme_font_size_override("font_size", 16)
+    vertical.add_child(management_label)
+
+    management_row = HBoxContainer.new()
+    management_row.alignment = BoxContainer.ALIGNMENT_CENTER
+    vertical.add_child(management_row)
+    upgrade_button = Button.new()
+    upgrade_button.text = "УЛУЧШИТЬ"
+    upgrade_button.custom_minimum_size = Vector2(190, 54)
+    _style_catalog_button(upgrade_button, true)
+    upgrade_button.pressed.connect(_upgrade_selected_building)
+    management_row.add_child(upgrade_button)
+
     _show_catalog()
+
+func _make_hud_panel() -> PanelContainer:
+    var panel := PanelContainer.new()
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.12, 0.16, 0.12, 0.90)
+    style.border_color = Color("#d5b66e")
+    style.set_border_width_all(2)
+    style.set_corner_radius_all(22)
+    style.content_margin_left = 14
+    style.content_margin_right = 14
+    style.content_margin_top = 7
+    style.content_margin_bottom = 7
+    panel.add_theme_stylebox_override("panel", style)
+    return panel
 
 func _add_catalog_button(caption: String, kind: String) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(132, 52)
+    button.custom_minimum_size = Vector2(190, 112)
     button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+    button.icon = load("res://assets/buildings/%s.svg" % kind) as Texture2D
+    button.icon_max_width = 92
+    button.expand_icon = true
+    button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _style_catalog_button(button)
+    button.add_theme_font_size_override("font_size", 20)
     button.pressed.connect(_begin_placement.bind(kind))
     catalog_row.add_child(button)
 
