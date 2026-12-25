@@ -27,7 +27,7 @@ jobs:
         run: godot --headless --path game --quit-after 3
       - name: Export browser build
         run: |
-          mkdir -p build/web
+          mkdir -p game/build/web
           godot --headless --path game --export-release "Web" build/web/index.html
       - name: Upload browser build
         uses: actions/upload-artifact@v4
