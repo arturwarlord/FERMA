@@ -233,14 +233,45 @@ func _clear_preview() -> void:
 func _make_building(kind: String, is_preview: bool) -> Node3D:
     var root := Node3D.new()
     root.name = ("Preview_" if is_preview else "Building_") + kind
-
+    var asset_path := ""
+    var sprite_size := Vector2(12.0, 9.0)
     match kind:
         "barn":
-            _make_barn(root, is_preview)
+            asset_path = "res://assets/buildings/barn.svg"
+            sprite_size = Vector2(12.8, 9.6)
         "house":
-            _make_house(root, is_preview)
+            asset_path = "res://assets/buildings/house.svg"
+            sprite_size = Vector2(11.5, 8.8)
         "garden":
-            _make_garden(root, is_preview)
+            asset_path = "res://assets/buildings/garden.svg"
+            sprite_size = Vector2(9.8, 7.3)
+
+    var texture := load(asset_path) as Texture2D
+    if texture != null:
+        var plane := PlaneMesh.new()
+        plane.size = sprite_size
+        var visual := MeshInstance3D.new()
+        visual.mesh = plane
+        visual.position.y = 0.16
+        var material := StandardMaterial3D.new()
+        material.albedo_texture = texture
+        material.albedo_color = Color(0.25, 0.95, 0.35, 0.58) if is_preview else Color.WHITE
+        material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+        material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+        material.cull_mode = BaseMaterial3D.CULL_DISABLED
+        material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+        visual.material_override = material
+        visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        root.add_child(visual)
+    else:
+        # Keep a fully visible fallback if an SVG import is unavailable.
+        match kind:
+            "barn":
+                _make_barn(root, is_preview)
+            "house":
+                _make_house(root, is_preview)
+            "garden":
+                _make_garden(root, is_preview)
     return root
 
 func _make_barn(root: Node3D, ghost: bool) -> void:
