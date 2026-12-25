@@ -4,7 +4,7 @@ class_name FarmBuildingSystem
 const MAP_WIDTH := 144.8
 const MAP_DEPTH := 108.6
 const GRID_STEP := 2.0
-const UI_SAFE_BOTTOM := 198.0
+const UI_SAFE_BOTTOM := 280.0
 const SAVE_PATH := "user://farm_buildings.json"
 
 @onready var farm_camera: Camera3D = get_node("../CameraRig/Camera3D")
@@ -122,7 +122,7 @@ func _create_interface() -> void:
     build_panel.anchor_right = 0.975
     build_panel.anchor_top = 1.0
     build_panel.anchor_bottom = 1.0
-    build_panel.offset_top = -190
+    build_panel.offset_top = -280
     build_panel.offset_bottom = -12
     var panel_style := StyleBoxFlat.new()
     panel_style.bg_color = Color(0.13, 0.20, 0.12, 0.94)
@@ -137,18 +137,19 @@ func _create_interface() -> void:
     layer.add_child(build_panel)
 
     var vertical := VBoxContainer.new()
-    vertical.add_theme_constant_override("separation", 5)
+    vertical.add_theme_constant_override("separation", 8)
     build_panel.add_child(vertical)
 
     status_label = Label.new()
     status_label.text = "ВЫБЕРИТЕ ПОСТРОЙКУ"
     status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     status_label.add_theme_color_override("font_color", Color("#fff0c8"))
-    status_label.add_theme_font_size_override("font_size", 15)
+    status_label.add_theme_font_size_override("font_size", 18)
     vertical.add_child(status_label)
 
     catalog_row = HBoxContainer.new()
     catalog_row.alignment = BoxContainer.ALIGNMENT_CENTER
+    catalog_row.custom_minimum_size = Vector2(0, 170)
     catalog_row.add_theme_constant_override("separation", 16)
     vertical.add_child(catalog_row)
 
@@ -210,10 +211,10 @@ func _make_hud_panel() -> PanelContainer:
 func _add_catalog_button(caption: String, kind: String) -> void:
     var button := Button.new()
     button.text = caption
-    button.custom_minimum_size = Vector2(190, 112)
+    button.custom_minimum_size = Vector2(230, 160)
     button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     button.icon = load("res://assets/buildings/%s.svg" % kind) as Texture2D
-    button.icon_max_width = 92
+    button.icon_max_width = 118
     button.expand_icon = true
     button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _style_catalog_button(button)
