@@ -1,0 +1,37 @@
+{
+  "library": "FARM ONLINE",
+  "version": "0.2",
+  "status": "first isolated sprite pack; not connected to Godot yet",
+  "art_direction": {
+    "style": "A",
+    "projection": "isometric 3/4 top-down",
+    "sprite_canvas_px": [
+      1024,
+      1024
+    ],
+    "alpha": "RGBA with genuine transparent background",
+    "ground_anchor": "bottom aligned at y=950"
+  },
+  "assets": [
+    {
+      "path": "01_buildings/barn_A/level_1/barn_A_lvl1.png",
+      "label": "Barn A, level 1",
+      "status": "isolated PNG; review before engine import"
+    },
+    {
+      "path": "01_buildings/house_A/level_1/house_A_lvl1.png",
+      "label": "House A, level 1",
+      "status": "isolated PNG; review before engine import"
+    },
+    {
+      "path": "02_farming/plots/garden_bed_with_seedlings.png",
+      "label": "Wooden garden bed with seedlings",
+      "status": "isolated PNG; review before engine import"
+    }
+  ],
+  "notes": [
+    "Barn and house are level-1 approved visual directions.",
+    "Garden bed is a general bed-with-seedlings prop, not one of the six crop-stage assets.",
+    "No game scene or gameplay code is modified in this package."
+  ]
+}
